@@ -580,6 +580,8 @@ func TestFiltersScreenListsRulesAndAddButtons(t *testing.T) {
 
 	require.Contains(t, labels(view), "Author: dependabot*")
 	require.Contains(t, labels(view), "+ Branch")
+	require.Contains(t, labels(view), "How filters work")
+	require.Equal(t, "filters_guide", view.Rows[len(view.Rows)-1][0].Screen)
 
 	var del *ui.Button
 	for _, row := range view.Rows {
@@ -591,6 +593,17 @@ func TestFiltersScreenListsRulesAndAddButtons(t *testing.T) {
 	}
 	require.NotNil(t, del)
 	require.Equal(t, "5", del.Params["integration"])
+}
+
+func TestFiltersGuideAndPrompt(t *testing.T) {
+	screen := screens.NewFiltersGuide(loc)
+	view, err := screen.Render(context.Background(), ui.Session{Lang: "ru"})
+	require.NoError(t, err)
+	for _, example := range []string{"dependabot*", "release/*", "dependencies", "closed", "?"} {
+		require.Contains(t, view.Text, "<code>"+example+"</code>")
+	}
+	require.Contains(t, screens.FilterPrompt(loc.Localizer("ru"), "branch"), "Ветка")
+	require.Contains(t, screens.FilterPrompt(loc.Localizer("ru"), "branch"), "release/*")
 }
 
 func TestStatusScreenSummarises(t *testing.T) {

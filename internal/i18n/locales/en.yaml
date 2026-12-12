@@ -142,6 +142,24 @@ events:
   preset_none: "Nothing"
 
 filters:
+  intro: "Rules hide notifications for this repository and chat. Choose a type to add a rule."
+  guide_button: "How filters work"
+  guide: |-
+    <b>How filters work</b>
+
+    <b>Add a rule</b>
+    Tap a “+” button on the Filters screen and send one value or pattern in one message. Tap an existing rule to remove it.
+
+    <b>What to enter</b>
+    • <b>Author</b> — the event actor’s username without @. <code>dependabot*</code> hides events from Dependabot.
+    • <b>Branch</b> — the name without <code>refs/heads/</code>. <code>release/*</code> hides pushes to branches such as <code>release/v2</code>. For a PR or MR, the filter checks the source branch.
+    • <b>Label</b> — the label name. <code>dependencies</code> hides issue or PR/MR events when the webhook includes that label.
+    • <b>Action</b> — the webhook’s action code. On GitHub, <code>closed</code> hides close events, including PR merges. GitLab uses <code>close</code> for closing an MR and <code>merge</code> for merging it.
+
+    <b>How patterns match</b>
+    A plain value matches exactly, ignoring case. <code>*</code> matches any number of characters, including “/”, and <code>?</code> matches one. Any matching rule hides the notification. A rule is skipped if its field is missing from the webhook.
+
+    Use Events to turn off a whole notification type. GitHub stars are controlled only there.
   title: "Filters"
   empty: "Nothing is ignored yet."
   hint: "Matching events are not sent:"
@@ -180,7 +198,7 @@ placeholder:
 # The DM side of the bot: ForceReply prompts and one-off notices.
 prompt:
   repo_search: "Send part of a repository name."
-  filter: "Send a pattern for the filter ({kind}). You may use *."
+  filter: "Filter: {kind}. Send one value or pattern. Example: {example}"
   filter_invalid: "⚠️ The pattern is empty or too long."
 
 greeting:

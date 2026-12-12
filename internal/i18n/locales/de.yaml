@@ -137,6 +137,24 @@ events:
   preset_none: "Nichts"
 
 filters:
+  intro: "Regeln blenden Benachrichtigungen für dieses Repository in diesem Chat aus. Wähle einen Typ, um eine Regel hinzuzufügen."
+  guide_button: "So funktionieren Filter"
+  guide: |-
+    <b>So funktionieren Filter</b>
+
+    <b>Regel hinzufügen</b>
+    Tippe auf eine Plus-Schaltfläche und sende einen Wert oder ein Muster in einer Nachricht. Tippe auf eine vorhandene Regel, um sie zu entfernen.
+
+    <b>Was du eingibst</b>
+    • <b>Autor</b> — Benutzername ohne @ der Person, die das Ereignis ausgelöst hat. <code>dependabot*</code> blendet Ereignisse von Dependabot aus.
+    • <b>Branch</b> — Name ohne <code>refs/heads/</code>. <code>release/*</code> erfasst Pushes auf Branches wie <code>release/v2</code>. Bei PRs und MRs wird der Quellbranch geprüft.
+    • <b>Label</b> — Name des Labels. <code>dependencies</code> erfasst Ereignisse zu Issues, PRs und MRs, wenn der Webhook das Label enthält.
+    • <b>Aktion</b> — Aktionscode des Webhooks. Auf GitHub erfasst <code>closed</code> auch gemergte PRs. GitLab nutzt <code>close</code> zum Schließen und <code>merge</code> zum Mergen eines MRs.
+
+    <b>Muster</b>
+    Ein einfacher Wert muss vollständig übereinstimmen. Groß- und Kleinschreibung spielen keine Rolle. <code>*</code> steht für beliebig viele Zeichen einschließlich „/“, <code>?</code> für genau eines. Eine passende Regel genügt. Fehlt das Feld im Webhook, wird die Regel übersprungen.
+
+    Unter „Ereignisse“ kannst du ganze Benachrichtigungstypen abschalten. GitHub-Sterne lassen sich nur dort einstellen.
   title: "Filter"
   empty: "Noch wird nichts ignoriert."
   hint: "Passende Ereignisse werden nicht gesendet:"
@@ -174,7 +192,7 @@ placeholder:
 
 prompt:
   repo_search: "Sende einen Teil des Repository-Namens."
-  filter: "Sende ein Muster für den Filter ({kind}). Du kannst * verwenden."
+  filter: "Filter: {kind}. Sende einen Wert oder ein Muster. Beispiel: {example}"
   filter_invalid: "⚠️ Das Muster ist leer oder zu lang."
 
 greeting:

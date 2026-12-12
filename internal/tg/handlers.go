@@ -290,7 +290,7 @@ func handleCallback(ctx *th.Context, deps HandlerDeps, query telego.CallbackQuer
 		return applyUserLanguage(ctx, deps, userID, query.From.ID, params)
 	case "a_filter_add":
 		return startInput(ctx, deps, userID, query.From.ID, lang, "filter", params,
-			deps.Loc.Localizer(lang).T("prompt.filter", "kind", params["kind"]))
+			screens.FilterPrompt(deps.Loc.Localizer(lang), params["kind"]))
 	case "a_filter_del":
 		// The filters screen carries no chat param, so the chat the audit
 		// entry belongs to is resolved before the row goes away.

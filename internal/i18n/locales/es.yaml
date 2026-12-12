@@ -137,6 +137,24 @@ events:
   preset_none: "Nada"
 
 filters:
+  intro: "Las reglas ocultan avisos de este repositorio en este chat. Elige un tipo para añadir una regla."
+  guide_button: "Cómo funcionan los filtros"
+  guide: |-
+    <b>Cómo funcionan los filtros</b>
+
+    <b>Añadir una regla</b>
+    Pulsa un botón con «+» y envía un solo valor o patrón en un mensaje. Pulsa una regla existente para eliminarla.
+
+    <b>Qué escribir</b>
+    • <b>Autor</b> — nombre de usuario sin @ de quien generó el evento. <code>dependabot*</code> oculta eventos de Dependabot.
+    • <b>Rama</b> — nombre sin <code>refs/heads/</code>. <code>release/*</code> oculta pushes a ramas como <code>release/v2</code>. En PR y MR se comprueba la rama de origen.
+    • <b>Etiqueta</b> — nombre de la etiqueta. <code>dependencies</code> oculta eventos de incidencias, PR o MR si el webhook incluye esa etiqueta.
+    • <b>Acción</b> — código del webhook. En GitHub, <code>closed</code> también incluye fusiones de PR. GitLab usa <code>close</code> para cerrar un MR y <code>merge</code> para fusionarlo.
+
+    <b>Cómo se comparan los patrones</b>
+    Un valor simple debe coincidir por completo, sin distinguir mayúsculas. <code>*</code> representa cualquier cantidad de caracteres, incluida «/», y <code>?</code> representa uno. Basta con que coincida una regla. Si falta el campo en el webhook, se omite la regla.
+
+    En «Eventos» puedes desactivar tipos completos de avisos. Las estrellas de GitHub solo se configuran allí.
   title: "Filtros"
   empty: "Todavía no se ignora nada."
   hint: "Los eventos coincidentes no se envían:"
@@ -174,7 +192,7 @@ placeholder:
 
 prompt:
   repo_search: "Envía parte del nombre del repositorio."
-  filter: "Envía un patrón para el filtro ({kind}). Puedes usar *."
+  filter: "Filtro: {kind}. Envía un valor o patrón. Ejemplo: {example}"
   filter_invalid: "⚠️ El patrón está vacío o es demasiado largo."
 
 greeting:

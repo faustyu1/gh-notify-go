@@ -155,6 +155,7 @@ func run(ctx context.Context) error {
 		screens.NewIntegrationDetail(store, admins, loc),
 		screens.NewEvents(store, loc),
 		screens.NewFilters(store, loc),
+		screens.NewFiltersGuide(loc),
 		screens.NewHealth(store, loc),
 		screens.NewStatus(store, loc),
 		screens.NewSettings(cfg.Limits.ChatPerMinute, loc),
