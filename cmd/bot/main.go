@@ -146,10 +146,10 @@ func run(ctx context.Context) error {
 		screens.Alias("gl_projects", forgeProjects),
 		forgeDelete,
 		screens.Alias("gl_delete", forgeDelete),
-		screens.NewChatPicker(store, loc),
+		screens.NewChatPicker(store, admins, loc),
 		screens.NewAddToChat(cfg.Bot.Username, loc),
 		screens.NewResult(loc),
-		screens.NewChats(store, loc),
+		screens.NewChats(store, admins, loc),
 		screens.NewChatDetail(store, loc),
 		screens.NewTopics(store, loc),
 		screens.NewIntegrationDetail(store, admins, loc),
@@ -198,7 +198,16 @@ func run(ctx context.Context) error {
 		IdleTimeout:       120 * time.Second,
 	}
 
-	updates, err := bot.UpdatesViaLongPolling(ctx, nil)
+	// chat_member is opt-in in Telegram's Bot API; subscribing lets the bot
+	// refresh its admin cache when it is a group administrator.
+	updates, err := bot.UpdatesViaLongPolling(ctx, &telego.GetUpdatesParams{
+		AllowedUpdates: []string{
+			telego.MessageUpdates,
+			telego.CallbackQueryUpdates,
+			telego.MyChatMemberUpdates,
+			telego.ChatMemberUpdates,
+		},
+	})
 	if err != nil {
 		return err
 	}
@@ -218,6 +227,7 @@ func run(ctx context.Context) error {
 		Store:      store,
 		Integrator: integrator,
 		Guard:      guard,
+		Admins:     admins,
 		BotUser:    cfg.Bot.Username,
 		Loc:        loc,
 

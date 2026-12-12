@@ -30,6 +30,7 @@ type HandlerDeps struct {
 	Store      *storage.Store
 	Integrator *service.Integrator
 	Guard      *Guard
+	Admins     *AdminChecker
 	BotUser    string
 	Loc        *i18n.Bundle
 
@@ -40,7 +41,7 @@ type HandlerDeps struct {
 
 // RegisterHandlers wires every Telegram update this bot reacts to: /start,
 // /admin, a callback tap, a reply to the bot's ForceReply prompt, and being
-// added to a group.
+// added to or receiving membership updates from a group.
 func RegisterHandlers(bh *th.BotHandler, deps HandlerDeps) {
 	bh.HandleMessage(func(ctx *th.Context, message telego.Message) error {
 		return handleStart(ctx, deps, message)
@@ -59,10 +60,13 @@ func RegisterHandlers(bh *th.BotHandler, deps HandlerDeps) {
 			(update.Message.MigrateToChatID != 0 || update.Message.MigrateFromChatID != 0)
 	})
 
-	// Groups are watched for one thing only: which forum topics exist. The
-	// handler runs before the reply handler because a group message is never
-	// an answer to a ForceReply prompt, which only ever happens in DM.
+	// Group messages reveal forum topics and can report departures even
+	// without chat_member updates. Handle them before processing ForceReply
+	// responses, which only come from direct messages.
 	bh.HandleMessage(func(ctx *th.Context, message telego.Message) error {
+		if message.LeftChatMember != nil && deps.Admins != nil {
+			deps.Admins.Invalidate(message.Chat.ID)
+		}
 		return recordTopic(ctx, deps, message)
 	}, func(_ context.Context, update telego.Update) bool {
 		return update.Message != nil &&
@@ -79,6 +83,13 @@ func RegisterHandlers(bh *th.BotHandler, deps HandlerDeps) {
 
 	bh.HandleMyChatMember(func(ctx *th.Context, update telego.ChatMemberUpdated) error {
 		return handleAddedToChat(ctx, deps, update)
+	})
+
+	bh.HandleChatMember(func(_ *th.Context, update telego.ChatMemberUpdated) error {
+		if deps.Admins != nil {
+			deps.Admins.Invalidate(update.Chat.ID)
+		}
+		return nil
 	})
 }
 
@@ -713,6 +724,10 @@ func handleConnect(
 func handleAddedToChat(ctx *th.Context, deps HandlerDeps, update telego.ChatMemberUpdated) error {
 	if update.Chat.Type == telego.ChatTypePrivate {
 		return nil
+	}
+
+	if deps.Admins != nil {
+		deps.Admins.Invalidate(update.Chat.ID)
 	}
 
 	status := update.NewChatMember.MemberStatus()

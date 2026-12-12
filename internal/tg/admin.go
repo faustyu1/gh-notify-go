@@ -22,8 +22,9 @@ type AdminChecker struct {
 	api AdminAPI
 	ttl time.Duration
 
-	mu    sync.Mutex
-	cache map[int64]adminEntry
+	mu           sync.Mutex
+	cache        map[int64]adminEntry
+	cacheVersion uint64
 
 	// onMigrated records a group that Telegram upgraded to a supergroup, so
 	// the admin list can be fetched again under the new id.
@@ -76,11 +77,21 @@ func (a *AdminChecker) IsOwner(
 	return entry.ownerID != 0 && entry.ownerID == telegramUserID, nil
 }
 
+// Invalidate drops a chat's cached administrator list so a membership change
+// is visible immediately instead of waiting out the TTL.
+func (a *AdminChecker) Invalidate(telegramChatID int64) {
+	a.mu.Lock()
+	delete(a.cache, telegramChatID)
+	a.cacheVersion++
+	a.mu.Unlock()
+}
+
 // entry returns a fresh-enough administrator list, fetching it at most once
 // per chat per TTL however many questions are asked of it.
 func (a *AdminChecker) entry(ctx context.Context, telegramChatID int64) (adminEntry, error) {
 	a.mu.Lock()
 	entry, ok := a.cache[telegramChatID]
+	version := a.cacheVersion
 	a.mu.Unlock()
 
 	if ok && time.Now().Before(entry.expires) {
@@ -111,7 +122,11 @@ func (a *AdminChecker) entry(ctx context.Context, telegramChatID int64) (adminEn
 	entry = adminEntry{ids: ids, ownerID: ownerID, expires: time.Now().Add(a.ttl)}
 
 	a.mu.Lock()
-	a.cache[telegramChatID] = entry
+	// A request started before a membership update must not refill the cache
+	// with a potentially stale administrator list.
+	if version == a.cacheVersion {
+		a.cache[telegramChatID] = entry
+	}
 	a.mu.Unlock()
 	return entry, nil
 }

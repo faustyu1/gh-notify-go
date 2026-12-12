@@ -40,6 +40,13 @@ type Roles interface {
 	IsOwner(ctx context.Context, telegramChatID, telegramUserID int64) (bool, error)
 }
 
+// ChatAdmin answers whether a user still administers a chat. Used by chat
+// listing screens so a group the user was removed from or demoted in stops
+// appearing in their menus.
+type ChatAdmin interface {
+	IsAdmin(ctx context.Context, telegramChatID, telegramUserID int64) (bool, error)
+}
+
 type Repos interface {
 	ListRepositories(ctx context.Context, installationID int64) ([]ghapp.Repository, error)
 }

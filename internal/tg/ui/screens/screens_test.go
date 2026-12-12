@@ -2,6 +2,7 @@ package screens_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -265,15 +266,27 @@ func (f *fakeChats) CandidateChatsForUser(
 	return f.list, nil
 }
 
+type fakeChatAdmin struct {
+	allow map[int64]bool
+	errs  map[int64]error
+}
+
+func (f fakeChatAdmin) IsAdmin(_ context.Context, telegramChatID, _ int64) (bool, error) {
+	if err, ok := f.errs[telegramChatID]; ok {
+		return false, err
+	}
+	return f.allow[telegramChatID], nil
+}
+
 func TestChatPickerOffersANewChatAlongsideExistingOnes(t *testing.T) {
 	// Listing the chats the bot already sits in is not enough: connecting a
 	// repository to a group the bot has never joined has to start here too.
 	screen := screens.NewChatPicker(&fakeChats{list: []domain.ChatSummary{
 		{ChatID: 1, TelegramChatID: -100, Title: "Team"},
-	}}, loc)
+	}}, fakeChatAdmin{allow: map[int64]bool{-100: true}}, loc)
 
 	view, err := screen.Render(context.Background(), ui.Session{
-		UserID: 1, Depth: 2,
+		UserID: 1, TelegramID: 42, Depth: 2,
 		Params: ui.Params{"installation": "5", "repo": "7", "name": "octocat/hello"},
 	})
 	require.NoError(t, err)
@@ -284,8 +297,28 @@ func TestChatPickerOffersANewChatAlongsideExistingOnes(t *testing.T) {
 	require.Equal(t, "add_to_chat", last.Screen, "the way in comes after the chats")
 }
 
+func TestChatPickerHidesGroupsUserWasRemovedFrom(t *testing.T) {
+	screen := screens.NewChatPicker(&fakeChats{list: []domain.ChatSummary{
+		{ChatID: 1, TelegramChatID: -100, Title: "Still In"},
+		{ChatID: 2, TelegramChatID: -200, Title: "Removed From"},
+		{ChatID: 3, TelegramChatID: -300, Title: "Bot Kicked"},
+	}}, fakeChatAdmin{
+		allow: map[int64]bool{-100: true, -200: false},
+		errs:  map[int64]error{-300: errors.New("Forbidden: bot was kicked")},
+	}, loc)
+
+	view, err := screen.Render(context.Background(), ui.Session{
+		UserID: 1, TelegramID: 42, Depth: 2,
+		Params: ui.Params{"installation": "5", "repo": "7", "name": "octocat/hello"},
+	})
+	require.NoError(t, err)
+	require.Contains(t, labels(view), "Still In")
+	require.NotContains(t, labels(view), "Removed From")
+	require.NotContains(t, labels(view), "Bot Kicked")
+}
+
 func TestChatPickerWithNoChatsOffersTheWayIn(t *testing.T) {
-	screen := screens.NewChatPicker(&fakeChats{}, loc)
+	screen := screens.NewChatPicker(&fakeChats{}, fakeChatAdmin{}, loc)
 
 	view, err := screen.Render(context.Background(), ui.Session{UserID: 1, Depth: 2})
 	require.NoError(t, err)
@@ -295,15 +328,43 @@ func TestChatPickerWithNoChatsOffersTheWayIn(t *testing.T) {
 func TestChatsListsChatsWithCounts(t *testing.T) {
 	screen := screens.NewChats(&fakeStore{chatList: []domain.ChatSummary{
 		{ChatID: 1, TelegramChatID: -100, Title: "Team", IntegrationCount: 2},
-	}}, loc)
+	}}, fakeChatAdmin{allow: map[int64]bool{-100: true}}, loc)
 
-	view, err := screen.Render(context.Background(), ui.Session{UserID: 1, Depth: 1})
+	view, err := screen.Render(context.Background(), ui.Session{UserID: 1, TelegramID: 42, Depth: 1})
 	require.NoError(t, err)
 	require.Contains(t, labels(view), "Team · 2")
 
 	button := view.Rows[0][0]
 	require.Equal(t, "chat_detail", button.Screen)
 	require.Equal(t, "-100", button.Params["chat"])
+}
+
+func TestChatsHidesGroupsUserWasRemovedFrom(t *testing.T) {
+	screen := screens.NewChats(&fakeStore{chatList: []domain.ChatSummary{
+		{ChatID: 1, TelegramChatID: -100, Title: "Still In", IntegrationCount: 1},
+		{ChatID: 2, TelegramChatID: -200, Title: "Removed From", IntegrationCount: 3},
+		{ChatID: 3, TelegramChatID: -300, Title: "Bot Kicked", IntegrationCount: 1},
+	}}, fakeChatAdmin{
+		allow: map[int64]bool{-100: true, -200: false},
+		errs:  map[int64]error{-300: errors.New("Forbidden: bot was kicked")},
+	}, loc)
+
+	view, err := screen.Render(context.Background(), ui.Session{UserID: 1, TelegramID: 42, Depth: 1})
+	require.NoError(t, err)
+	require.Contains(t, labels(view), "Still In · 1")
+	require.NotContains(t, labels(view), "Removed From · 3")
+	require.NotContains(t, labels(view), "Bot Kicked · 1")
+}
+
+func TestChatsShowsEmptyWhenRemovedFromAllGroups(t *testing.T) {
+	screen := screens.NewChats(&fakeStore{chatList: []domain.ChatSummary{
+		{ChatID: 2, TelegramChatID: -200, Title: "Removed From", IntegrationCount: 1},
+	}}, fakeChatAdmin{allow: map[int64]bool{-200: false}}, loc)
+
+	view, err := screen.Render(context.Background(), ui.Session{UserID: 1, TelegramID: 42, Depth: 1})
+	require.NoError(t, err)
+	require.NotContains(t, labels(view), "Removed From · 1")
+	require.Contains(t, labels(view), "Repositories")
 }
 
 func TestChatDetailShowsMuteAndIntegrations(t *testing.T) {

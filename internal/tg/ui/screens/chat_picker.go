@@ -10,12 +10,13 @@ import (
 )
 
 type chatPicker struct {
-	chats Chats
-	loc   *i18n.Bundle
+	chats  Chats
+	admins ChatAdmin
+	loc    *i18n.Bundle
 }
 
-func NewChatPicker(chats Chats, loc *i18n.Bundle) ui.Screen {
-	return chatPicker{chats: chats, loc: loc}
+func NewChatPicker(chats Chats, admins ChatAdmin, loc *i18n.Bundle) ui.Screen {
+	return chatPicker{chats: chats, admins: admins, loc: loc}
 }
 
 func (c chatPicker) Name() string { return "chat_picker" }
@@ -27,6 +28,7 @@ func (c chatPicker) Render(ctx context.Context, s ui.Session) (ui.View, error) {
 	if err != nil {
 		return ui.View{}, err
 	}
+	list = filterAdminChats(ctx, c.admins, s.TelegramID, list)
 
 	if len(list) == 0 {
 		return ui.View{
