@@ -173,8 +173,8 @@ func (a adminStats) Render(ctx context.Context, s ui.Session) (ui.View, error) {
 	if len(st.Languages) > 0 {
 		b.WriteString("\n\n" + render.Emoji(render.EmojiLanguage, "🌐") + " <b>" + l.T("admin.stats.languages") + "</b>\n")
 		for _, lc := range st.Languages {
-			b.WriteString(fmt.Sprintf("<code>%-2s %s %4s</code> %s\n",
-				render.Escape(lc.Lang), bar(lc.Users, st.Users), pct(lc.Users, st.Users), num(lc.Users)))
+			fmt.Fprintf(&b, "<code>%-2s %s %4s</code> %s\n",
+				render.Escape(lc.Lang), bar(lc.Users, st.Users), pct(lc.Users, st.Users), num(lc.Users))
 		}
 	}
 
