@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+.DS_Store
+.claude
+.codegraph
+bin/
+secrets/
+docs/
+*.pem

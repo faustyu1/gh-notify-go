@@ -87,4 +87,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: build production image
-        run: docker build -f deploy/Dockerfile -t gh-notify-go:ci .
+        run: docker build -t gh-notify-go:ci .
