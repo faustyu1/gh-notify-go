@@ -16,9 +16,7 @@ type deploymentPayload struct {
 		Environment string `json:"environment"`
 		HTMLURL     string `json:"url"`
 	} `json:"deployment"`
-	Repo struct {
-		FullName string `json:"full_name"`
-	} `json:"repository"`
+	Repo   repository `json:"repository"`
 	Sender struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
@@ -33,9 +31,7 @@ type deploymentStatusPayload struct {
 	Deployment struct {
 		Environment string `json:"environment"`
 	} `json:"deployment"`
-	Repo struct {
-		FullName string `json:"full_name"`
-	} `json:"repository"`
+	Repo   repository `json:"repository"`
 	Sender struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
@@ -53,7 +49,7 @@ func renderDeployment(loc *i18n.Localizer, raw json.RawMessage) (string, error) 
 		return "", fmt.Errorf("parse deployment: %w", err)
 	}
 	return render.Emoji(render.EmojiUpload, "🚀") +
-		" <b>" + render.Escape(p.Repo.FullName) + "</b>\n" + loc.T("ev.deployment.started",
+		" <b>" + p.Repo.link() + "</b>\n" + loc.T("ev.deployment.started",
 		"user", render.Link(p.Sender.HTMLURL, p.Sender.Login),
 		"env", render.Escape(p.Deployment.Environment),
 	), nil
@@ -80,7 +76,7 @@ func renderDeploymentStatus(loc *i18n.Localizer, raw json.RawMessage) (string, e
 	var b strings.Builder
 	b.WriteString(emoji)
 	b.WriteString(" <b>")
-	b.WriteString(render.Escape(p.Repo.FullName))
+	b.WriteString(p.Repo.link())
 	b.WriteString("</b>\n")
 	b.WriteString(verdict)
 	if p.DeploymentStatus.TargetURL != "" {

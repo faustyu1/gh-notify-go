@@ -201,6 +201,7 @@ ev:
 
   pull_request:
     merged: "{user} вмержил пул-реквест {link}"
+    merged_without_actor: "Пул-реквест {link} вмержен"
     closed: "{user} закрыл пул-реквест {link}"
     reopened: "{user} переоткрыл пул-реквест {link}"
     ready_for_review: "{user} снял черновик с пул-реквеста {link}"

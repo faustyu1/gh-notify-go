@@ -12,8 +12,9 @@
     "changed_files": 3,
     "base": { "ref": "main" },
     "head": { "ref": "feat/retry" },
-    "user": { "login": "octocat", "html_url": "https://github.com/octocat" }
+    "user": { "login": "octocat", "html_url": "https://github.com/octocat" },
+    "merged_by": { "login": "maintainer", "html_url": "https://github.com/maintainer" }
   },
-  "repository": { "id": 42, "full_name": "acme/app" },
-  "sender": { "login": "octocat", "html_url": "https://github.com/octocat" }
+  "repository": { "id": 42, "full_name": "acme/app", "html_url": "https://github.com/acme/app" },
+  "sender": { "login": "merge-bot", "html_url": "https://github.com/merge-bot" }
 }

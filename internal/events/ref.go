@@ -10,12 +10,10 @@ import (
 )
 
 type refPayload struct {
-	Ref     string `json:"ref"`
-	RefType string `json:"ref_type"` // branch | tag
-	Repo    struct {
-		FullName string `json:"full_name"`
-	} `json:"repository"`
-	Sender struct {
+	Ref     string     `json:"ref"`
+	RefType string     `json:"ref_type"` // branch | tag
+	Repo    repository `json:"repository"`
+	Sender  struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
 	} `json:"sender"`
@@ -56,7 +54,7 @@ func renderRefCreated(loc *i18n.Localizer, raw json.RawMessage) (string, error) 
 		return "", fmt.Errorf("parse create: %w", err)
 	}
 	return render.Emoji(render.EmojiUpload, "🌿") +
-		" <b>" + render.Escape(p.Repo.FullName) + "</b>\n" + loc.T(refKey("created", p.RefType),
+		" <b>" + p.Repo.link() + "</b>\n" + loc.T(refKey("created", p.RefType),
 		"user", render.Link(p.Sender.HTMLURL, p.Sender.Login),
 		"ref", refValue(p.RefType, p.Ref),
 	), nil
@@ -68,7 +66,7 @@ func renderRefDeleted(loc *i18n.Localizer, raw json.RawMessage) (string, error) 
 		return "", fmt.Errorf("parse delete: %w", err)
 	}
 	return render.Emoji(render.EmojiTrash, "🗑") +
-		" <b>" + render.Escape(p.Repo.FullName) + "</b>\n" + loc.T(refKey("deleted", p.RefType),
+		" <b>" + p.Repo.link() + "</b>\n" + loc.T(refKey("deleted", p.RefType),
 		"user", render.Link(p.Sender.HTMLURL, p.Sender.Login),
 		"ref", refValue(p.RefType, p.Ref),
 	), nil

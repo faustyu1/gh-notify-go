@@ -14,14 +14,11 @@ import (
 const maxCommitsListed = 10
 
 type pushPayload struct {
-	Ref     string `json:"ref"`
-	Forced  bool   `json:"forced"`
-	Compare string `json:"compare"`
-	Repo    struct {
-		FullName string `json:"full_name"`
-		HTMLURL  string `json:"html_url"`
-	} `json:"repository"`
-	Sender struct {
+	Ref     string     `json:"ref"`
+	Forced  bool       `json:"forced"`
+	Compare string     `json:"compare"`
+	Repo    repository `json:"repository"`
+	Sender  struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
 	} `json:"sender"`
@@ -53,7 +50,7 @@ func renderPush(loc *i18n.Localizer, raw json.RawMessage) (string, error) {
 	var b strings.Builder
 	b.WriteString(render.Emoji(render.EmojiUpload, "⬆"))
 	b.WriteString(" <b>")
-	b.WriteString(render.Escape(p.Repo.FullName))
+	b.WriteString(p.Repo.link())
 	b.WriteString("</b>\n")
 
 	headline := "ev.push.pushed"
@@ -79,7 +76,7 @@ func renderPush(loc *i18n.Localizer, raw json.RawMessage) (string, error) {
 		author := ""
 		if c.Author.Username != "" {
 			author = " " + loc.T("ev.push.commit_author",
-				"user", render.Escape(c.Author.Username))
+				"user", render.Link(p.Repo.profileURL(c.Author.Username), c.Author.Username))
 		}
 		b.WriteString("\n" + loc.T("ev.push.commit_line",
 			"sha", render.Link(c.URL, shortSHA(c.ID)),

@@ -19,9 +19,7 @@ type releasePayload struct {
 		Draft      bool   `json:"draft"`
 		Body       string `json:"body"`
 	} `json:"release"`
-	Repo struct {
-		FullName string `json:"full_name"`
-	} `json:"repository"`
+	Repo   repository `json:"repository"`
 	Sender struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
@@ -46,7 +44,7 @@ func renderRelease(loc *i18n.Localizer, raw json.RawMessage) (string, error) {
 	var b strings.Builder
 	b.WriteString(render.Emoji(render.EmojiParty, "🚀"))
 	b.WriteString(" <b>")
-	b.WriteString(render.Escape(p.Repo.FullName))
+	b.WriteString(p.Repo.link())
 	b.WriteString("</b>\n")
 	b.WriteString(loc.T("ev.release.line",
 		"user", render.Link(p.Sender.HTMLURL, p.Sender.Login),

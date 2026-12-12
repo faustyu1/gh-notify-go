@@ -199,6 +199,7 @@ ev:
 
   pull_request:
     merged: "{user} integrou o pull request {link}"
+    merged_without_actor: "O pull request {link} foi integrado"
     closed: "{user} fechou o pull request {link}"
     reopened: "{user} reabriu o pull request {link}"
     ready_for_review: "{user} marcou o pull request {link} como pronto para revisão"

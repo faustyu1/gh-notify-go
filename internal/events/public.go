@@ -9,10 +9,7 @@ import (
 )
 
 type publicPayload struct {
-	Repo struct {
-		FullName string `json:"full_name"`
-		HTMLURL  string `json:"html_url"`
-	} `json:"repository"`
+	Repo   repository `json:"repository"`
 	Sender struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
@@ -30,7 +27,7 @@ func renderPublic(loc *i18n.Localizer, raw json.RawMessage) (string, error) {
 	}
 
 	return render.Emoji(render.EmojiLockOpen, "🔓") +
-		" <b>" + render.Link(p.Repo.HTMLURL, p.Repo.FullName) + "</b> " +
+		" <b>" + p.Repo.link() + "</b> " +
 		loc.T("ev.public.now_public") + "\n" +
 		loc.T("ev.public.opened",
 			"user", render.Link(p.Sender.HTMLURL, p.Sender.Login)), nil

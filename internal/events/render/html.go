@@ -17,8 +17,11 @@ var urlEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`
 // Escape makes arbitrary text safe to place inside Telegram HTML.
 func Escape(s string) string { return escaper.Replace(s) }
 
-// Link builds an anchor, escaping the URL and the label independently.
+// Link builds an anchor, or escaped text when the URL is missing.
 func Link(url, text string) string {
+	if url == "" {
+		return Escape(text)
+	}
 	return fmt.Sprintf(`<a href="%s">%s</a>`, urlEscaper.Replace(url), Escape(text))
 }
 

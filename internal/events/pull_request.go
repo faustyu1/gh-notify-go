@@ -26,14 +26,11 @@ type pullRequestPayload struct {
 		Head struct {
 			Ref string `json:"ref"`
 		} `json:"head"`
-		User struct {
-			Login   string `json:"login"`
-			HTMLURL string `json:"html_url"`
-		} `json:"user"`
+		User     account `json:"user"`
+		MergedBy account `json:"merged_by"`
 	} `json:"pull_request"`
-	Repo struct {
-		FullName string `json:"full_name"`
-	} `json:"repository"`
+	Repo   repository `json:"repository"`
+	Sender account    `json:"sender"`
 }
 
 func init() {
@@ -49,14 +46,24 @@ func renderPullRequest(loc *i18n.Localizer, raw json.RawMessage) (string, error)
 	}
 
 	emoji, key := pullRequestHeadline(p.Action, p.PullRequest.Merged, p.PullRequest.Draft)
+	actor := p.PullRequest.User
+	if p.Action == "closed" && p.PullRequest.Merged {
+		actor = p.PullRequest.MergedBy
+		if actor.Login == "" {
+			actor = p.Sender
+		}
+		if actor.Login == "" {
+			key = "ev.pull_request.merged_without_actor"
+		}
+	}
 
 	var b strings.Builder
 	b.WriteString(emoji)
 	b.WriteString(" <b>")
-	b.WriteString(render.Escape(p.Repo.FullName))
+	b.WriteString(p.Repo.link())
 	b.WriteString("</b>\n")
 	b.WriteString(loc.T(key,
-		"user", render.Link(p.PullRequest.User.HTMLURL, p.PullRequest.User.Login),
+		"user", actor.link(p.Repo),
 		"link", render.Link(p.PullRequest.HTMLURL, fmt.Sprintf("#%d", p.Number)),
 	))
 	b.WriteString("\n")

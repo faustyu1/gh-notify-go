@@ -57,7 +57,7 @@ func glUserLink(p glProject, username, name string) string {
 }
 
 func glHeader(emoji string, p glProject) string {
-	return emoji + " <b>" + render.Escape(p.PathWithNamespace) + "</b>\n"
+	return emoji + " <b>" + render.Link(p.WebURL, p.PathWithNamespace) + "</b>\n"
 }
 
 type glPushPayload struct {
@@ -72,7 +72,8 @@ type glPushPayload struct {
 		Message string `json:"message"`
 		URL     string `json:"url"`
 		Author  struct {
-			Name string `json:"name"`
+			Name     string `json:"name"`
+			Username string `json:"username"`
 		} `json:"author"`
 	} `json:"commits"`
 	TotalCommitsCount int `json:"total_commits_count"`
@@ -121,8 +122,9 @@ func renderGitLabPush(loc *i18n.Localizer, raw json.RawMessage) (string, error) 
 	for _, c := range shown {
 		title, _, _ := strings.Cut(c.Message, "\n")
 		author := ""
-		if c.Author.Name != "" {
-			author = " " + loc.T("ev.push.commit_author", "user", render.Escape(c.Author.Name))
+		if c.Author.Username != "" || c.Author.Name != "" {
+			author = " " + loc.T("ev.push.commit_author",
+				"user", glUserLink(p.Project, c.Author.Username, c.Author.Name))
 		}
 		b.WriteString("\n" + loc.T("ev.push.commit_line",
 			"sha", render.Link(c.URL, shortSHA(c.ID)),

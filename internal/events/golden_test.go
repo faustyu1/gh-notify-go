@@ -56,6 +56,35 @@ func TestPullRequestMergedGolden(t *testing.T) {
 	assertGolden(t, "pull_request", "pull_request_merged")
 }
 
+func TestPullRequestMergedWithoutMergedBy(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		sender string
+		want   string
+	}{
+		{"sender available", `{"login":"maintainer"}`, `<a href="https://github.com/maintainer">maintainer</a> merged pull request`},
+		{"sender missing", `null`, "Pull request"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := json.RawMessage(`{
+				"action":"closed",
+				"number":128,
+				"pull_request":{
+					"merged":true,
+					"html_url":"https://github.com/acme/app/pull/128",
+					"user":{"login":"octocat","html_url":"https://github.com/octocat"}
+				},
+				"repository":{"full_name":"acme/app","html_url":"https://github.com/acme/app"},
+				"sender":` + tc.sender + `
+			}`)
+			got, err := events.Render("pull_request", goldenLoc, raw)
+			require.NoError(t, err)
+			require.Contains(t, got, tc.want)
+			require.NotContains(t, got, "octocat")
+		})
+	}
+}
+
 func TestIssuesGolden(t *testing.T) {
 	assertGolden(t, "issues", "issues")
 }

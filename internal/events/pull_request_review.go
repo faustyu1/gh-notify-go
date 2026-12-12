@@ -20,9 +20,7 @@ type pullRequestReviewPayload struct {
 		HTMLURL string `json:"html_url"`
 		Title   string `json:"title"`
 	} `json:"pull_request"`
-	Repo struct {
-		FullName string `json:"full_name"`
-	} `json:"repository"`
+	Repo   repository `json:"repository"`
 	Sender struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
@@ -44,7 +42,7 @@ func renderPullRequestReview(loc *i18n.Localizer, raw json.RawMessage) (string, 
 	var b strings.Builder
 	b.WriteString(emoji)
 	b.WriteString(" <b>")
-	b.WriteString(render.Escape(p.Repo.FullName))
+	b.WriteString(p.Repo.link())
 	b.WriteString("</b>\n")
 	b.WriteString(loc.T(key,
 		"user", render.Link(p.Sender.HTMLURL, p.Sender.Login),

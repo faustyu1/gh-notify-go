@@ -3,6 +3,7 @@ package events
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/faustyu/gh-notify-go/internal/events/render"
@@ -32,20 +33,24 @@ func renderStar(loc *i18n.Localizer, raw json.RawMessage) (string, error) {
 
 	var b strings.Builder
 	b.WriteString(render.Emoji(render.EmojiStar, "⭐") + " <b>")
-	b.WriteString(render.Escape(p.RepoFullName))
+	b.WriteString(render.Link("https://github.com/"+p.RepoFullName, p.RepoFullName))
 	b.WriteString("</b>\n")
 
-	switch len(p.Actors) {
+	actors := make([]string, len(p.Actors))
+	for i, username := range p.Actors {
+		actors[i] = render.Link("https://github.com/"+url.PathEscape(username), username)
+	}
+	switch len(actors) {
 	case 0:
 		return "", fmt.Errorf("star payload without actors")
 	case 1:
 		b.WriteString(loc.T("ev.star.single",
-			"user", render.Link("https://github.com/"+p.Actors[0], p.Actors[0])))
+			"user", actors[0]))
 		b.WriteString("\n")
 	default:
 		b.WriteString(loc.T("ev.star.multi",
-			"n", len(p.Actors),
-			"actors", render.Escape(strings.Join(p.Actors, ", ")),
+			"n", len(actors),
+			"actors", strings.Join(actors, ", "),
 		))
 		b.WriteString("\n")
 	}

@@ -199,6 +199,7 @@ ev:
 
   pull_request:
     merged: "{user} hat den Pull-Request {link} gemergt"
+    merged_without_actor: "Pull-Request {link} wurde gemergt"
     closed: "{user} schloss den Pull-Request {link}"
     reopened: "{user} öffnete den Pull-Request {link} erneut"
     ready_for_review: "{user} markierte den Pull-Request {link} als bereit zur Review"

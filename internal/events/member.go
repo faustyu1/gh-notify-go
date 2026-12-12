@@ -14,9 +14,7 @@ type memberPayload struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
 	} `json:"member"`
-	Repo struct {
-		FullName string `json:"full_name"`
-	} `json:"repository"`
+	Repo   repository `json:"repository"`
 	Sender struct {
 		Login   string `json:"login"`
 		HTMLURL string `json:"html_url"`
@@ -39,7 +37,7 @@ func renderMember(loc *i18n.Localizer, raw json.RawMessage) (string, error) {
 	}
 
 	return render.Emoji(render.EmojiPeople, "👤") +
-		" <b>" + render.Escape(p.Repo.FullName) + "</b>\n" + loc.T(key,
+		" <b>" + p.Repo.link() + "</b>\n" + loc.T(key,
 		"user", render.Link(p.Sender.HTMLURL, p.Sender.Login),
 		"member", render.Link(p.Member.HTMLURL, p.Member.Login),
 	), nil
